@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B13密語層｜黑板下的密語</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .bg-brand { background-color: #81D8D0; }
+        .text-brand { color: #81D8D0; }
+        .border-brand { border-color: #81D8D0; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        @keyframes slideIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { to { transform: translateX(110%); opacity: 0; } }
+        .toast-in  { animation: slideIn 0.3s cubic-bezier(.34,1.56,.64,1) forwards; }
+        .toast-out { animation: slideOut 0.3s ease forwards; }
+
+        @keyframes shimmer {
+            0%   { background-position: -800px 0; }
+            100% { background-position:  800px 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg,#f3f4f6 25%,#e5e7eb 50%,#f3f4f6 75%);
+            background-size: 800px 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+            height: 18px;
+        }
+
+        .like-btn { transition: color .15s ease, transform .1s ease; }
+        .like-btn:active { transform: scale(1.35); }
+        .like-btn.liked { color: #ef4444; }
+
+        .post-card { transition: box-shadow .2s ease, border-color .2s ease; }
+        .post-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+
+        .modal-backdrop { backdrop-filter: blur(3px); }
+
+        /* Quill-like content display */
+        .article-body { white-space: pre-line; line-height: 1.85; }
+    </style>
+<style>
+:root{--bg:#191919;--panel:#242424;--line:#3c3c3c;--text:#e6e6e6;--muted:#999;--yellow:#dcc840;--teal:#81d8d0;--orange:#f28500}
+body.b13{background:var(--bg)!important;color:var(--text)!important;font-family:Consolas,'Microsoft JhengHei',sans-serif!important;background-image:linear-gradient(135deg,rgba(255,255,255,.015) 25%,transparent 25%),url('破裂水泥牆.png');background-size:8px 8px,cover;background-attachment:fixed;background-blend-mode:normal,multiply}
+.b13 nav,.b13 main,.b13 footer{color:var(--text)}.b13 nav{background:#171717!important;border-color:#444!important}.b13 main>div,.b13 #listPage>div,.b13 #detailPage>div,.b13 aside>div{background:#222!important;color:var(--text)!important;border:1px solid #414141!important;border-radius:3px!important;box-shadow:0 8px 24px #0008!important}.b13 input,.b13 textarea,.b13 select{background:#161616!important;color:#eee!important;border-color:#454545!important;border-radius:2px!important}.b13 button{border-radius:2px!important}.b13 .tab-btn{background:#292929;color:#aaa;border:1px solid #444}.b13 .tab-btn.active,.b13 .bg-brand{background:#81d8d0!important;color:#111!important}.b13 .text-gray-950,.b13 .text-gray-900,.b13 .text-gray-800{color:#eee!important}.b13 .text-gray-600,.b13 .text-gray-500,.b13 .text-gray-400{color:#aaa!important}.b13 .border-gray-100,.b13 .border-gray-200,.b13 .border-gray-150{border-color:#424242!important}.b13 .bg-gray-50,.b13 .bg-gray-100{background:#1a1a1a!important}.b13 .post-card:hover{box-shadow:0 0 15px #81d8d033!important;border-color:#81d8d0!important}.b13 .article-body{color:#ddd}.b13 .modal-backdrop>div{background:#222!important;color:#eee!important;border:1px solid #555}.b13 .hero-b13{background:linear-gradient(90deg,#101010dd,#10101077),url('宣傳頁.png') center/cover!important;min-height:210px}.b13 .floor-nav{display:flex;flex-wrap:wrap;gap:6px}.b13 .floor-nav button{background:#292929;color:#bbb;border:1px solid #555;padding:6px 9px;font:700 11px Consolas}.b13 .floor-nav button:hover{color:var(--yellow);border-color:var(--yellow)}
+</style><style>
+#elevatorGate{position:fixed;inset:0;z-index:200;background:linear-gradient(#080909cc,#080909e8),url('破裂水泥牆.png') center/cover;display:grid;place-items:center;padding:22px;overflow:auto}.gate-wrap{width:min(780px,100%);position:relative;text-align:center;padding:22px 26px 30px;background:linear-gradient(135deg,#252626,#101111);border:1px solid #5a5141;box-shadow:0 24px 80px #000, inset 0 0 50px #000}.gate-top{display:flex;justify-content:space-between;color:#a9a394;font:12px Consolas;letter-spacing:2px}.gate-top b{color:#e4d45e;font-size:23px;text-shadow:0 0 12px #d8c94a}.lift{height:clamp(170px,28vh,270px);margin:16px auto 20px;max-width:630px;position:relative;background:linear-gradient(90deg,#111,#353737 10%,#212323 50%,#373939 90%,#111);border:10px ridge #494940;box-shadow:inset 0 0 30px #000,0 0 22px #000}.door{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#292b2b,#424444 4px,#303232 9px);border:1px solid #161717;transition:transform 1.3s ease}.door-left{left:0}.door-right{right:0}.lift.open .door-left{transform:translateX(-88%)}.lift.open .door-right{transform:translateX(88%)}.door-glow{position:absolute;inset:0;background:linear-gradient(90deg,transparent 43%,#dcc84077 49%,#fff3b5 50%,#dcc84077 51%,transparent 57%);filter:blur(7px);animation:pulse 2s infinite}.door-stamp{position:absolute;right:8%;top:12%;background:#c4a927;color:#16130b;padding:7px 12px;font:bold 12px Consolas;transform:rotate(5deg);box-shadow:2px 3px 7px #000}.door-number{position:absolute;left:8%;bottom:10%;font:bold 29px Consolas;color:#c9bd63;text-shadow:0 0 12px #d4c655}.eyebrow{font:11px Consolas;letter-spacing:3px;color:#a39b70}.gate-copy h1{font-size:clamp(30px,6vw,48px);letter-spacing:8px;color:#eee;margin:7px 0 12px;text-shadow:0 2px #000}.gate-copy p{color:#b9b8b0;font-size:14px;line-height:1.8}.gate-copy .hint{color:#d8d07a;margin:12px 0 10px}.keys{display:grid;grid-template-columns:repeat(6,minmax(42px,68px));justify-content:center;gap:9px;margin:0 auto 12px}.keys button{height:43px;background:linear-gradient(#666761,#393a37);border:2px outset #77796d!important;color:#fff;font:700 15px Consolas;box-shadow:0 4px 5px #000;cursor:pointer}.keys button:active{border-style:inset!important;transform:translateY(2px)}.keys .hidden-key{display:none;background:linear-gradient(#d9ca55,#776b21);color:#111;box-shadow:0 0 18px #e1ce48}.keys .hidden-key.show{display:block;animation:appear .6s ease}.gate-lamp{position:absolute;right:-22px;top:26%;width:70px;filter:drop-shadow(0 0 18px #dcc840)}#gateMessage{font-size:11px;color:#777}.gate-enter{animation:fadeGate 1s forwards}@keyframes pulse{50%{opacity:.48}}@keyframes appear{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}@keyframes fadeGate{to{opacity:0;visibility:hidden}}
+</style><style>
+:root{--rust:#7c3f28;--amber:#d8c840;--green:#81d8d0;--orange:#f28500}.b13 .forum-hero{background:linear-gradient(90deg,#171717f5 0%,#171717df 55%,#17171766 100%),url("宣傳頁2.png") center 48%/cover!important;border-color:#655b3b!important;min-height:165px}.b13 .room-card{background:linear-gradient(145deg,#252525,#191919)!important;border:1px solid #4a4438!important;box-shadow:inset 0 0 22px #0008,0 8px 20px #0008!important}.room-title{font:700 12px Consolas,"Microsoft JhengHei",sans-serif;color:#d8c840;border-bottom:1px solid #4d4938;padding-bottom:9px;margin-bottom:10px;letter-spacing:1px}.room-list{display:grid;gap:4px}.room-list button{text-align:left;color:#dedbd0;padding:8px;background:#161717;border:1px solid #363632;font-size:11px}.room-list button:hover{border-color:#d8c840;color:#d8c840}.room-list small{display:block;color:#86847a;margin-top:3px}.member-card p{font-size:10px;color:#9f9d92;margin:7px 0}.member-card b{color:#81d8d0}.note-card{background:#c7ad48!important;color:#211b0c!important;transform:rotate(-1deg);padding:14px;font:italic 12px Consolas;box-shadow:3px 5px 10px #0008!important}.note-card small{font-size:9px}.b13 .post-card{border-radius:2px!important;background:#202020!important;border-color:#3f3e38!important}.b13 .post-card:before{content:"BBS /";float:right;color:#786f45;font:10px Consolas}.vote-btn{font:700 11px Consolas;border:1px solid #45443d!important;background:#171818!important;padding:4px 7px;color:#b8b7ae;cursor:pointer}.vote-btn.up:hover{color:#81d8d0;border-color:#81d8d0!important}.vote-btn.down:hover{color:#f28500;border-color:#f28500!important}.mention-btn{color:#d8c840;font-size:10px;margin-left:8px}.mention{color:#81d8d0;font-weight:bold}.image-attach{display:inline-block;color:#d8c840;font-size:11px;cursor:pointer}.image-attach input{font-size:10px}.comment-image{max-width:min(420px,100%);max-height:320px;object-fit:contain;display:block;margin:7px 0;border:1px solid #4b4839}.comment-thumb{width:60px;height:60px;object-fit:cover;margin:4px;border:1px solid #d8c840}.gate-wrap{background:linear-gradient(145deg,#38372f,#171818 55%,#29231c);border:3px ridge #726447!important}.door{background:repeating-linear-gradient(90deg,#292a29 0,#3f3d36 7px,#292b2a 12px),linear-gradient(#382b20,#222)!important}.door:after{content:"";position:absolute;inset:10% 15%;background:repeating-linear-gradient(165deg,transparent 0 40px,#5c3a28aa 41px 43px,transparent 44px 82px);opacity:.65}.door-stamp{border:1px dashed #28200d;outline:3px solid #9b7c24;outline-offset:2px}.lift{background:radial-gradient(ellipse at center,#d8c84027,transparent 56%),linear-gradient(90deg,#171818,#3b3931 8%,#252624 50%,#3c3930 92%,#151616)!important}.b13 .hero-b13{background:linear-gradient(90deg,#101010dd,#10101077),url("宣傳頁.png") center/cover!important}.b13 .modal-backdrop>div{max-height:90vh;overflow:auto}.b13 .tab-btn.active{background:#81d8d0!important;color:#101111!important}.b13 footer{background:#151616!important;border-color:#494438!important}
+@media(max-width:700px){.gate-wrap{padding:16px 12px 22px}.gate-lamp{width:48px;right:0;top:18%}.keys{gap:5px}.keys button{height:38px}.b13 .forum-hero{background-position:60% center!important}}
+</style>
+<style>.door-stamp-img{position:absolute;right:6%;top:8%;width:clamp(78px,14vw,128px);height:auto;transform:rotate(4deg);filter:drop-shadow(2px 4px 3px #000)}.floor-map{position:relative;padding:8px 7px 8px 14px;border-left:1px dashed #8d7c38;margin-left:8px}.floor-map>span{display:block;font:9px Consolas;color:#8c897e;margin:2px 0}.floor-map>i{display:block;color:#a5964c;font:10px Consolas;margin:1px 0 4px}.map-secret{display:block;padding:8px;margin-top:5px;border:1px dashed #8a3023;color:#cb6c50;font:10px Consolas;transform:rotate(-1deg)}
+</style><style>
+body.b13{background-color:#191919!important;background-image:linear-gradient(rgba(9,10,10,.66),rgba(9,10,10,.84)),url("破裂水泥牆.png")!important;background-size:cover!important;background-position:center top!important;background-attachment:fixed!important}
+.b13 nav{background:linear-gradient(90deg,#111e,#20201de8),url("書桌、檯燈、電話.png") center/cover!important}
+.b13 main{background:linear-gradient(90deg,rgba(11,12,12,.62),rgba(16,17,16,.68)),url("B13論壇場景.png") center/cover fixed!important}
+.b13 .forum-hero{background:linear-gradient(90deg,rgba(16,17,16,.92),rgba(16,17,16,.5)),url("書桌、檯燈、電話.png") center/cover!important;min-height:190px}
+#elevatorGate{background:#101211!important}
+.lift{background:linear-gradient(rgba(7,8,8,.1),rgba(7,8,8,.2)),url("B13電梯主視覺.png") center/cover!important;border:7px ridge #554937!important;overflow:hidden;transition:filter .7s ease,transform 1.35s cubic-bezier(.2,.65,.15,1),box-shadow .7s ease!important}
+.lift .door{display:none!important}.lift.open{transform:scale(1.13);filter:brightness(1.42) saturate(1.15);box-shadow:0 0 55px #dfc44399!important}.lift.open .door-stamp-img{opacity:0;transition:opacity .45s}
+</style>
+<style>
+.lift{background-image:linear-gradient(rgba(4,5,5,.13),rgba(4,5,5,.25)),url("B13電梯主視覺.png")!important;background-position:center!important;background-size:cover!important;transition:transform .85s cubic-bezier(.2,.72,.22,1),filter .85s,background-image .2s!important}
+.lift.doors-open{filter:brightness(1.24) saturate(1.1)}.lift.doors-open .door-glow{opacity:.25}.lift.walk-in{transform:scale(1.17);filter:brightness(1.6)}.lift.cabin{background-image:linear-gradient(rgba(4,5,5,.08),rgba(4,5,5,.18)),url("B13電梯內景.png")!important;background-position:center!important}.lift.arriving{animation:liftRumble .14s linear infinite alternate;filter:brightness(.75)}
+@keyframes panelIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}@keyframes liftRumble{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+.cabin-controls{display:none;position:absolute;right:3%;top:10%;width:min(205px,35%);padding:10px;background:linear-gradient(145deg,#171918e8,#0b0c0ce8);border:1px solid #a1853d;box-shadow:0 0 24px #000b}.lift.cabin .cabin-controls{display:block;animation:panelIn .5s ease}.panel-label{font:10px Consolas;color:#e2cc65;letter-spacing:2px;margin-bottom:6px}.ride-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.ride-keys button{height:31px!important;background:linear-gradient(#5c5b51,#292b29)!important;border:1px solid #85784f!important;border-radius:50%!important;color:#eee!important;font:bold 10px Consolas!important;box-shadow:0 0 6px #000}.ride-keys button:active,.ride-keys button:focus{color:#f1d849!important;box-shadow:0 0 12px #ddc348!important}.ride-keys .hidden-key{display:none!important}.ride-keys .hidden-key.show{display:block!important;animation:panelIn .5s ease}.ride-keys #b13key{grid-column:2}.gate-action{background:linear-gradient(#d9ca55,#8e7925)!important;color:#15140e!important;border:1px solid #e5d56e!important;padding:10px 24px;font:bold 12px Consolas;box-shadow:0 0 16px #d6be3a55;cursor:pointer}.inside-ready .gate-action{display:none}.inside-ready .hint{color:#81d8d0!important}.gate-wrap:has(.lift.cabin){border-color:#d2bc51!important}.gate-wrap:has(.lift.cabin) .gate-lamp{opacity:.25}
+</style>
+<style>
+.lobby-hero{position:relative;overflow:hidden;padding:26px 28px 22px;background:linear-gradient(90deg,rgba(12,13,13,.95),rgba(18,18,16,.74)),url("B13論壇場景.png") center 48%/cover;border:1px solid #74613a;box-shadow:0 12px 36px #0009}.lobby-hero:after{content:"B13";position:absolute;right:22px;bottom:-20px;color:#dcc84020;font:bold 90px Consolas;pointer-events:none}.lobby-kicker{font:10px Consolas;letter-spacing:3px;color:#d8c840}.lobby-hero h1{font-size:clamp(21px,3vw,32px);margin:9px 0;color:#eee;letter-spacing:2px}.lobby-hero p{font-size:12px;color:#b8b6ab;line-height:1.8}.lobby-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.lobby-stats span{padding:5px 9px;border:1px solid #5e563d;background:#111b;color:#d7d1b3;font:10px Consolas}.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.room-tile{position:relative;min-height:136px;text-align:left;padding:16px 17px;background:linear-gradient(120deg,#252725ed,#171918f2),url("B13論壇場景.png") center/cover;border:1px solid #47463b;box-shadow:inset 0 0 28px #0009,0 7px 18px #0007;color:#eee;transition:transform .2s,border-color .2s,box-shadow .2s;cursor:pointer}.room-tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#817241}.room-tile:hover{transform:translateY(-2px);border-color:#d8c840;box-shadow:0 0 18px #d8c8402b}.room-tile b,.room-tile small,.room-tile .room-floor,.room-tile em{display:block}.room-floor{font:9px Consolas;letter-spacing:2px;color:#d8c840;margin-bottom:9px}.room-tile b{font-size:14px;letter-spacing:1px}.room-tile small{font-size:10px;line-height:1.6;color:#a8a69b;margin-top:7px}.room-tile em{font:9px Consolas;color:#81d8d0;font-style:normal;margin-top:10px}.room-tile.restricted-room:before{background:#9e4230}.room-tile.restricted-room .room-floor{color:#d6775a}.board-masthead{padding:17px 20px;background:linear-gradient(110deg,#242522f2,#151616f2),url("B13論壇場景.png") center/cover;border:1px solid #685a36;box-shadow:0 7px 20px #0008}.back-to-lobby{display:block;padding:0!important;background:none!important;color:#d8c840!important;font:11px Consolas!important;margin-bottom:12px}.board-level{font:9px Consolas;letter-spacing:2px;color:#81d8d0}.board-masthead h1{font-size:22px;margin:5px 0;color:#eee}.board-masthead p{font-size:11px;color:#aaa;margin:0}.board-count{display:inline-block;margin-top:9px;color:#d8c840;font:10px Consolas}.board-tools-label{font:10px Consolas;color:#8d8979;letter-spacing:2px;flex:1}
+@media(max-width:680px){.room-grid{grid-template-columns:1fr}.lobby-hero{padding:21px 17px}.room-tile{min-height:118px}}
+</style>
+<style>
+/* Full-bleed elevator sequence */
+#elevatorGate{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100vh;padding:0;overflow:hidden;place-items:stretch;background:#101211!important}
+#elevatorGate .gate-wrap{position:relative;width:100%;max-width:none;height:100%;min-height:100%;padding:0;margin:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden;display:block}
+#elevatorGate .lift{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;border:0!important;border-radius:0!important;box-shadow:none!important;background-position:center!important;background-size:cover!important;transform:none}
+#elevatorGate .lift.walk-in{transform:scale(1.18);filter:brightness(1.65);transition:transform .9s cubic-bezier(.15,.7,.15,1),filter .9s}
+#elevatorGate .lift.cabin{background-position:center!important}
+#elevatorGate .gate-top{position:absolute;z-index:5;top:0;left:0;right:0;padding:20px clamp(18px,4vw,54px);background:linear-gradient(#080909d9,transparent);font-size:12px;letter-spacing:2px}
+#elevatorGate .gate-top b{font-size:clamp(23px,4vw,38px);min-width:75px;text-align:center;padding:5px 10px;border:1px solid #c4a844;background:#121312d9;box-shadow:0 0 22px #d8c84055,inset 0 0 12px #000}
+#elevatorGate .gate-copy{position:absolute;z-index:4;left:clamp(18px,5vw,72px);bottom:clamp(22px,6vh,64px);width:min(610px,calc(100% - 36px));padding:22px 24px;text-align:left;background:linear-gradient(100deg,rgba(10,11,11,.94),rgba(13,14,13,.72));border-left:3px solid #d8c840;box-shadow:0 12px 35px #0009;backdrop-filter:blur(5px)}
+#elevatorGate .gate-copy h1{font-size:clamp(29px,5vw,58px);letter-spacing:clamp(4px,1vw,10px)}#elevatorGate .gate-copy p{font-size:clamp(12px,1.2vw,15px)}
+#elevatorGate .cabin-controls{z-index:3;right:clamp(24px,8vw,140px);top:50%;transform:translateY(-50%);width:clamp(180px,18vw,250px);padding:16px;background:linear-gradient(145deg,rgba(53,49,38,.97),rgba(15,16,15,.98));border:3px ridge #988046;outline:1px solid #161612;box-shadow:0 0 0 5px #1119,0 18px 44px #000b,inset 0 0 22px #000;}
+#elevatorGate .cabin-controls:before,#elevatorGate .cabin-controls:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#dfd2a1,#61512a 60%,#171714);top:6px}#elevatorGate .cabin-controls:before{left:6px}#elevatorGate .cabin-controls:after{right:6px}
+#elevatorGate .panel-label{font-size:11px;letter-spacing:2.5px;padding:7px 8px;margin:0 0 10px;text-align:center;color:#d9ca82;border-bottom:1px solid #817243;background:linear-gradient(90deg,#1118,#78623533,#1118)}
+#elevatorGate .ride-keys{gap:9px;padding:5px 7px}
+#elevatorGate .ride-keys button{height:clamp(36px,4.2vw,48px)!important;min-width:36px;background:radial-gradient(circle at 34% 27%,#858173,#49483f 35%,#20221f 76%)!important;border:2px outset #918565!important;border-radius:50%!important;color:#e8e1ca!important;font:bold clamp(10px,1.1vw,13px) Consolas!important;text-shadow:0 1px #000;box-shadow:0 3px 6px #000b,inset 0 1px #b4a78355!important;cursor:pointer}
+#elevatorGate .ride-keys button:hover{border-color:#e2ce69!important;color:#ffe76f!important;box-shadow:0 0 14px #e2c74d77,inset 0 0 8px #e2c74d44!important}
+#elevatorGate .ride-keys button:active,#elevatorGate .ride-keys button.floor-selected{border:2px inset #d6c15a!important;color:#fff2a0!important;background:radial-gradient(circle,#ac923a,#514522 65%,#201f17)!important;box-shadow:0 0 16px #e6cf58aa,inset 0 0 12px #000!important}
+#elevatorGate .ride-keys .hidden-key{display:none!important}#elevatorGate .ride-keys .hidden-key.show{display:block!important;grid-column:2;animation:panelIn .45s ease;background:radial-gradient(circle at 35% 25%,#eadf8d,#89732c 48%,#302712)!important;color:#16140d!important;border-color:#e0ca62!important;box-shadow:0 0 20px #e3cb51!important}
+#elevatorGate .door-number{z-index:2;left:clamp(24px,5vw,72px);bottom:clamp(24px,5vh,60px);font-size:clamp(32px,6vw,76px);opacity:.7}
+@media(max-width:700px){#elevatorGate .gate-copy{bottom:18px;padding:16px;width:calc(100% - 24px);left:12px}#elevatorGate .cabin-controls{right:14px;top:42%;width:165px;padding:10px}#elevatorGate .ride-keys{gap:5px;padding:3px}#elevatorGate .ride-keys button{height:36px!important}#elevatorGate .door-number{bottom:auto;top:22%;left:18px}}
+</style>
+<style>
+/* Use the generated aged brass panel as the real control surface; HTML buttons sit over its blank physical buttons. */
+#elevatorGate .cabin-controls{width:clamp(180px,18vw,280px);height:auto;aspect-ratio:2/3;padding:0;border:0;outline:0;background:url("B13電梯按鈕面板.png") center/100% 100% no-repeat!important;box-shadow:0 18px 42px #000b;overflow:visible}
+#elevatorGate .panel-label{position:absolute;left:29%;top:7%;width:42%;height:7%;margin:0;padding:0;display:grid;place-items:center;background:transparent;border:0;color:#f3dd68;text-shadow:0 0 8px #f1d855;font:bold clamp(10px,1.05vw,14px) Consolas;letter-spacing:1px}
+#elevatorGate .ride-keys{position:absolute;left:16%;right:16%;top:15%;height:55%;padding:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:3.5% 4%}
+#elevatorGate .ride-keys button{width:100%;height:100%!important;min-width:0;padding:0;background:transparent!important;border:0!important;border-radius:50%!important;color:#302b20!important;font:bold clamp(10px,1.05vw,14px) Consolas!important;text-shadow:0 1px 1px #eee9;box-shadow:none!important;transition:background .15s,color .15s,text-shadow .15s!important}
+#elevatorGate .ride-keys button:hover{background:#e0bd3266!important;color:#111!important;box-shadow:0 0 18px #edca47aa!important}
+#elevatorGate .ride-keys button.floor-selected{background:radial-gradient(circle,#ffe975a8 0 30%,#dab83a66 50%,transparent 72%)!important;color:#111!important;text-shadow:0 0 9px #ffea76;box-shadow:0 0 22px #e6c74699!important}
+#elevatorGate .ride-keys .hidden-key{position:absolute;left:36%;bottom:-29%;width:28%;height:18%!important;display:none!important;grid-column:auto;color:#302b20!important}
+#elevatorGate .ride-keys .hidden-key.show{display:grid!important;place-items:center;animation:panelIn .45s ease;background:radial-gradient(circle,#ffe975b8 0 35%,#dab83a66 55%,transparent 75%)!important}
+#elevatorGate .cabin-controls:before,#elevatorGate .cabin-controls:after{z-index:1;top:3%;width:7px;height:7px}
+@media(max-width:700px){#elevatorGate .cabin-controls{width:clamp(158px,37vw,210px);right:4vw}#elevatorGate .ride-keys button{font-size:11px!important}#elevatorGate .panel-label{font-size:10px}}
+</style>
+<style>
+/* Forum materials belong to the room directory and boards, never the elevator ride. */
+#elevatorGate{background:#101211!important;background-image:none!important}
+.lobby-hero{background-image:linear-gradient(90deg,rgba(12,13,13,.9),rgba(18,18,16,.54)),url("書桌、檯燈、電話.png")!important}
+.board-masthead{background-image:linear-gradient(110deg,rgba(30,30,27,.95),rgba(18,19,19,.77)),url("書桌、檯燈、電話.png")!important;min-height:145px;overflow:hidden}
+.board-masthead .board-wall-lamp{position:absolute;right:18px;top:22px;width:42px;height:62px;object-fit:contain;opacity:.62;filter:drop-shadow(0 0 11px #dcc840)}
+.board-masthead .board-staff-tag{display:none;position:absolute;right:78px;top:25px;width:92px;transform:rotate(4deg);filter:drop-shadow(2px 3px 3px #000)}
+.board-masthead.restricted .board-staff-tag{display:block}
+.room-tile{background-image:linear-gradient(120deg,rgba(34,35,32,.91),rgba(18,19,19,.87)),url("B13論壇場景.png")!important}
+.room-tile:after{content:"";position:absolute;right:9px;top:8px;width:28px;height:42px;background:url("壁燈.webp") center/contain no-repeat;opacity:.24;filter:drop-shadow(0 0 7px #d8c840);pointer-events:none}
+.room-tile .staff-tag{position:absolute;right:34px;top:14px;width:82px;transform:rotate(5deg);filter:drop-shadow(2px 3px 3px #000);z-index:1}
+.b13 .post-card{background-image:linear-gradient(110deg,rgba(30,31,29,.94),rgba(20,21,21,.9)),url("破裂水泥牆.png")!important;background-size:cover!important}
+.b13 #detailPage .article-body{background-image:linear-gradient(rgba(20,21,20,.88),rgba(20,21,20,.88)),url("書桌、檯燈、電話.png")!important;background-size:cover!important}
+</style>
+<style>
+.room-tile .staff-tag{width:clamp(68px,9vw,104px);right:34px;top:12px;max-height:44px;object-fit:contain;z-index:2}
+.board-masthead .board-staff-tag{width:clamp(76px,10vw,112px);right:72px;top:20px;max-height:48px;object-fit:contain}
+.member-card{position:relative;overflow:hidden;padding-bottom:72px!important}.member-card .no-entry-sign{position:absolute;right:12px;bottom:9px;width:clamp(105px,14vw,155px);height:56px;object-fit:contain;transform:rotate(-2deg);filter:drop-shadow(2px 3px 3px #000)}
+@media(max-width:680px){.room-tile .staff-tag{right:31px;width:74px}.member-card .no-entry-sign{width:115px;height:45px}}
+</style>
+<style>
+/* Responsive layout: one source layout from desktop to small phones. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}*,*:before,*:after{box-sizing:border-box}img,video,svg{max-width:100%}img{height:auto}
+.b13 main{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(230px,clamp(230px,25vw,300px));gap:clamp(12px,1.8vw,22px);align-items:start;width:100%;max-width:1200px;margin-inline:auto}
+.b13 main>.w-full,.b13 main>aside{width:auto!important;min-width:0}.b13 #listPage,.b13 #detailPage,.b13 #lobbyPage{min-width:0;width:100%}.b13 .post-card,.b13 .room-card,.b13 .board-masthead,.b13 .lobby-hero{min-width:0;overflow-wrap:anywhere}.b13 .post-card>div{min-width:0;flex-wrap:wrap}.b13 .forum-hero,.b13 .board-masthead{background-position:center!important;background-size:cover!important}
+.b13 .comment-image{max-width:min(100%,520px);height:auto}.b13 .comment-thumb{max-width:64px}.b13 .staff-tag,.b13 .board-staff-tag,.b13 .no-entry-sign,.b13 .board-wall-lamp{max-width:100%;height:auto}
+@media(max-width:980px){.b13 main{grid-template-columns:minmax(0,1fr)!important;max-width:850px}.b13 main>aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}.b13 main>aside>.room-card{min-width:0}.b13 main>aside>.note-card{align-self:start}.b13 .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.b13 nav>.max-w-6xl{height:auto!important;min-height:60px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}.b13 nav>.max-w-6xl>div:first-child{min-width:0}.b13 nav>.max-w-6xl>div:last-child{gap:6px}.b13 nav>.max-w-6xl>div:last-child button{padding:7px 9px;font-size:10px}.b13 main{padding:12px!important;gap:12px!important}.b13 main>aside{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.b13 main>aside .room-card{padding:12px!important}.b13 .lobby-hero{padding:20px 16px}.b13 .lobby-stats{gap:5px}.b13 .lobby-stats span{font-size:9px}.b13 .room-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.b13 .room-tile{min-height:126px;padding:12px}.b13 .room-tile b{font-size:12px}.b13 .room-tile small{font-size:9px}.b13 .room-tile .staff-tag{right:26px;top:8px;width:62px}.b13 .board-masthead{padding:14px}.b13 .board-masthead h1{font-size:19px;max-width:70%}.b13 .board-masthead .board-wall-lamp{width:34px;right:8px;top:14px}.b13 .board-masthead .board-staff-tag{right:45px;top:15px;width:65px}.b13 .post-card{padding:14px!important}.b13 #detailPage .bg-white{padding:14px!important}.b13 .modal-backdrop{align-items:flex-end!important;padding:8px!important}.b13 .modal-backdrop>div{width:100%!important;max-width:560px!important;max-height:92dvh!important;padding:16px!important;margin:auto}.b13 footer{padding:18px 12px!important;line-height:1.8}.b13 #elevatorGate .gate-top{padding:14px 14px}.b13 #elevatorGate .gate-copy{left:12px;bottom:12px;width:calc(100% - 24px);padding:14px}.b13 #elevatorGate .gate-copy h1{font-size:clamp(26px,8vw,38px);letter-spacing:4px}.b13 #elevatorGate .gate-copy p{font-size:12px}.b13 #elevatorGate .cabin-controls{right:12px;top:39%;width:clamp(148px,38vw,190px)}.b13 #elevatorGate .lift.cabin{background-position:right center!important;background-size:auto 100%!important}.b13 #elevatorGate .door-number{top:18%;font-size:32px}}
+@media(max-width:430px){.b13 nav .text-lg{font-size:15px}.b13 nav>.max-w-6xl>div:last-child button{max-width:120px;padding:6px 7px}.b13 .room-grid{grid-template-columns:1fr}.b13 .room-tile{min-height:104px;padding:12px 14px}.b13 main>aside{grid-template-columns:1fr}.b13 .board-masthead h1{max-width:64%;font-size:17px}.b13 .board-masthead .board-wall-lamp{width:30px}.b13 .board-masthead .board-staff-tag{width:58px;right:40px}.b13 #elevatorGate .cabin-controls{right:8px;top:35%;width:clamp(140px,41vw,170px)}.b13 #elevatorGate .lift.cabin{background-position:88% center!important}.b13 #elevatorGate .gate-copy{padding:12px}.b13 #elevatorGate .gate-copy .eyebrow{font-size:8px;letter-spacing:1.5px}}
+@media(min-width:701px) and (max-width:980px){.b13 #elevatorGate .cabin-controls{right:6vw;width:clamp(190px,23vw,240px)}}
+@media(max-width:700px) and (orientation:landscape){.b13 #elevatorGate .gate-copy{left:10px;bottom:10px;width:53%;padding:12px}.b13 #elevatorGate .gate-copy h1{font-size:28px;margin:4px 0}.b13 #elevatorGate .gate-copy p{font-size:10px;margin:4px 0}.b13 #elevatorGate .cabin-controls{right:6vw;top:50%;width:clamp(135px,21vw,175px)}.b13 #elevatorGate .lift.cabin{background-position:right center!important;background-size:auto 100%!important}}
+@media(max-width:700px){#elevatorGate .lift.cabin{background-position:41% center!important}#elevatorGate .lift.cabin .door-glow{background:linear-gradient(90deg,transparent 34%,#dcc84022 38%,#fff1a2a0 40%,#dcc84033 42%,transparent 47%)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+/* Align the B13 overlay with the large bottom physical key in the generated panel. */
+#elevatorGate .ride-keys .hidden-key{left:50%!important;top:122%!important;bottom:auto!important;width:50%!important;height:22%!important;transform:translate(-50%,-50%);}
+#elevatorGate .ride-keys .hidden-key.show{transform:translate(-50%,-50%);}
+/* The arrival indicator appears only after the first-person cabin transition. */
+#elevatorGate .gate-top b{display:none}#elevatorGate .gate-wrap.cabin-entered .gate-top b{display:block}
+/* Exterior image seam is slightly right of center; cabin door seam is centered. */
+#elevatorGate .lift:not(.cabin) .door-glow{background:linear-gradient(90deg,transparent 47%,#dcc84022 51%,#fff1a2ad 53.5%,#dcc84044 56%,transparent 61%)}
+#elevatorGate .lift.cabin .door-glow{background:linear-gradient(90deg,transparent 32%,#dcc84022 36%,#fff1a2a0 38.2%,#dcc84033 40.5%,transparent 45%)}
+#elevatorGate .gate-action{min-width:150px;min-height:44px;letter-spacing:2px}
+</style>
+<style>
+/* Anchor B13 directly to the panel image, not to the 12-key grid. */
+#elevatorGate .cabin-controls{position:absolute}
+#elevatorGate .cabin-controls>#b13key{position:absolute!important;left:50%!important;top:82%!important;right:auto!important;bottom:auto!important;width:24%!important;height:auto!important;aspect-ratio:1/1!important;transform:translate(-50%,-50%)!important;display:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#2c271c!important;font:bold clamp(10px,1.05vw,14px) Consolas!important;text-align:center;box-shadow:none!important;text-shadow:0 1px 1px #fff9;z-index:4}
+#elevatorGate .cabin-controls>#b13key.show{display:grid!important;place-items:center;animation:panelIn .45s ease}
+#elevatorGate .cabin-controls>#b13key.show:hover,#elevatorGate .cabin-controls>#b13key.show:focus{background:radial-gradient(circle at 50% 50%,#ffe77870 0 43%,transparent 68%)!important;color:#17130b!important;text-shadow:0 0 6px #ffe76e;box-shadow:inset 0 0 8px 2px #f3d44b44!important}
+#elevatorGate .ride-keys button.floor-selected{background:radial-gradient(circle at 50% 50%,#f3d75e99 0 33%,#d6b74755 43% 52%,transparent 62%)!important;color:#17130b!important;text-shadow:0 0 6px #ffe879;box-shadow:inset 0 0 8px 3px #f0d24d55!important}
+</style>
+<style>@media(max-width:700px){#elevatorGate .lift.cabin{background-position:41% center!important}#elevatorGate .lift.cabin .door-glow{background:linear-gradient(90deg,transparent 34%,#dcc84022 38%,#fff1a2a0 40%,#dcc84033 42%,transparent 47%)!important}}</style>
+<style>
+/* B13 access panel shown after the elevator reaches level 13. */
+#authGate{position:fixed;inset:0;z-index:250;display:grid;place-items:center;overflow:auto;padding:clamp(14px,4vw,42px);background:linear-gradient(110deg,rgba(8,9,9,.82),rgba(10,11,10,.68)),url("B13論壇場景.png") center/cover no-repeat}
+#authGate.hidden{display:none!important}.auth-shell{width:min(960px,100%);min-height:min(610px,calc(100dvh - 40px));display:grid;grid-template-columns:1fr minmax(330px,.82fr);border:1px solid #76623a;background:linear-gradient(135deg,#1b1d1b,#0b0c0c);box-shadow:0 25px 75px #000d;overflow:hidden}.auth-intro{position:relative;min-height:100%;padding:clamp(28px,5vw,58px);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(9,10,10,.84),rgba(11,12,11,.53)),url("書桌、檯燈、電話.png") center/cover}.auth-eyebrow,.auth-card-head{font:10px Consolas;letter-spacing:3px;color:#d8c840}.auth-intro h1{font-size:clamp(48px,7vw,76px);line-height:1.03;letter-spacing:4px;margin:22px 0;color:#eee;text-shadow:0 3px #000}.auth-intro p{font-size:13px;line-height:2;color:#c3c0b2}.auth-seal{position:absolute;bottom:26px;left:clamp(28px,5vw,58px);border:1px dashed #a18a48;color:#baa75e;padding:8px 12px;font:9px/1.6 Consolas;letter-spacing:1px;transform:rotate(-4deg)}.auth-card{align-self:center;margin:clamp(18px,4vw,40px);padding:clamp(20px,3vw,32px);background:linear-gradient(150deg,#242521,#111312);border:1px solid #4d4939;box-shadow:inset 0 0 25px #0008}.auth-card-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #4c4737}.auth-dot{width:8px;height:8px;border-radius:50%;background:#d8c840;box-shadow:0 0 12px #d8c840}.auth-tabs{display:flex;gap:6px;margin:16px 0 20px;border-bottom:1px solid #494536}.auth-tabs button{flex:1;padding:10px 6px;background:transparent!important;color:#999!important;border-bottom:2px solid transparent!important;font-size:12px}.auth-tabs button.selected{color:#e8d877!important;border-bottom-color:#d8c840!important}.auth-card form h2{font-size:17px;color:#eee;margin:0 0 16px}.auth-card label{display:block;color:#bcb9ac;font-size:10px;margin:12px 0}.auth-card input{display:block;width:100%;min-height:42px;margin-top:6px;padding:10px 11px;border:1px solid #514d3e!important;background:#101111!important;color:#eee!important;font-size:12px}.auth-submit{width:100%;margin-top:12px;padding:12px;background:linear-gradient(#d8c840,#917b2e)!important;border:1px solid #e6d678!important;color:#19170e!important;font:bold 12px Consolas!important;letter-spacing:1px}.auth-hint{margin:12px 0 0;color:#7f7d73;font-size:9px;line-height:1.7}.auth-back{margin-top:15px;background:transparent!important;color:#aaa!important;font-size:10px}.auth-reveal{animation:authRise .65s ease both}@keyframes authRise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#elevatorGate .door-glow{display:none!important}
+@media(max-width:720px){#authGate{padding:10px}.auth-shell{grid-template-columns:1fr;min-height:auto;width:min(500px,100%)}.auth-intro{min-height:175px;padding:22px 20px}.auth-intro h1{font-size:40px;margin:10px 0}.auth-intro p{font-size:10px;line-height:1.6}.auth-seal{right:18px;left:auto;bottom:20px;font-size:8px}.auth-card{margin:0;padding:20px}.auth-card label{margin:9px 0}.auth-card input{min-height:40px}}
+</style>
+</head>
+<body class="b13 min-h-screen flex flex-col antialiased">
+
+<section id="elevatorGate" class="gate"><div class="gate-wrap"><div class="gate-top"><span id="gateStatus">走廊盡頭・電梯正在待命</span><b id="floorReadout">—</b></div><div class="lift" id="liftScene" aria-label="B13 老舊電梯場景"><div class="door-number">B13</div><div id="cabinControls" class="cabin-controls"><div class="panel-label" id="floorPanelDisplay">—</div><div class="ride-keys"><button onclick="pressFloor('B3')">B3</button><button onclick="pressFloor('B2')">B2</button><button onclick="pressFloor('B1')">B1</button><button onclick="pressFloor('1')">1</button><button onclick="pressFloor('2')">2</button><button onclick="pressFloor('3')">3</button><button onclick="pressFloor('4')">4</button><button onclick="pressFloor('5')">5</button><button onclick="pressFloor('6')">6</button><button onclick="pressFloor('7')">7</button><button onclick="pressFloor('8')">8</button><button onclick="pressFloor('9')">9</button></div><button id="b13key" class="hidden-key" onclick="arriveB13()">B13</button></div></div><div id="outsideCopy" class="gate-copy"><div class="eyebrow">THE HIDDEN TALKS OF CRAM SCHOOL LEADERS</div><h1>黑板下的密語</h1><p>你走進地下走廊，走廊盡頭的燈亮了。<br>等電梯到站，門開後走進轎廂，再按下樓層。</p><p class="hint">門卡提示：進入電梯後，先按 B1，再按 3。</p><button class="gate-action" id="gateAction" onclick="enterCabin()">進入電梯</button><div id="gateMessage">電梯停在 B3。門後有暖黃的光。</div></div></div></section>
+<section id="authGate" class="auth-gate hidden" aria-label="B13 登入與註冊"><div class="auth-shell"><div class="auth-intro"><span class="auth-eyebrow">LEVEL 13 · PRIVATE ACCESS</span><h1>B13<br>密語層</h1><p>電梯門在你身後闔上。<br>這裡只留給知道入口的人。</p><div class="auth-seal">ACCESS<br>BY INVITATION</div></div><div class="auth-card"><div class="auth-card-head"><span>IDENTITY CHECK</span><span class="auth-dot"></span></div><div class="auth-tabs"><button id="loginTab" class="selected" onclick="setAuthMode('login')">登入</button><button id="registerTab" onclick="setAuthMode('register')">申請通行</button></div><form id="loginForm" onsubmit="submitAuth(event,'login')"><h2>回到密語層</h2><label>登入代號<input type="text" autocomplete="username" placeholder="主任代號或電子郵件" required></label><label>通行密碼<input type="password" autocomplete="current-password" placeholder="輸入密碼" required></label><button class="auth-submit" type="submit">解鎖入口</button><p class="auth-hint">本原型尚未連接帳號驗證服務。</p></form><form id="registerForm" class="hidden" onsubmit="submitAuth(event,'register')"><h2>申請成為 B3 成員</h2><label>密語代號<input type="text" autocomplete="nickname" placeholder="例如：北區教務 K" required></label><label>電子郵件<input type="email" autocomplete="email" placeholder="name@example.com" required></label><label>邀請通關碼<input type="text" placeholder="輸入邀請碼" required></label><label>設定通行密碼<input type="password" autocomplete="new-password" minlength="8" placeholder="至少 8 個字元" required></label><button class="auth-submit" type="submit">送出申請</button><p class="auth-hint">此表單為前端示範，不會建立帳號。</p></form><button class="auth-submit" type="button" onclick="enterForumGuest()">以訪客身份進入論壇原型</button><button class="auth-back" onclick="backToLobby()">← 返回樓層大廳</button></div></div></section>
+<!-- =================== NAVIGATION =================== -->
+<nav class="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="goHome()">
+            <div class="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white font-bold text-xl">▣</div>
+            <div class="flex flex-col leading-tight">
+                <span class="text-lg font-black text-gray-950 tracking-wide">B13密語層</span>
+                <span class="text-[11px] font-medium text-gray-400">黑板下的密語</span>
+            </div>
+        </div>
+
+        <!-- Search bar (desktop) -->
+        <div class="flex-1 max-w-sm hidden md:flex items-center bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 gap-2">
+            <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="searchInput" type="text" placeholder="搜尋文章、作者..." oninput="handleSearch(this.value)"
+                class="bg-transparent text-xs w-full focus:outline-none placeholder-gray-400">
+            <button id="clearSearch" onclick="clearSearch()" class="text-gray-400 hover:text-gray-600 hidden text-xs">✕</button>
+        </div>
+
+        <div class="flex items-center space-x-2 shrink-0">
+            <button onclick="showToast('B13守密員專區：審核資格請洽管理員。','info')" class="hidden sm:block text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-200 px-3 py-1.5 rounded-xl hover:bg-gray-50 transition-colors">
+                🔐 權限狀態：B3 成員
+            </button>
+            <button onclick="openModal('postModal')" class="bg-brand hover:opacity-90 text-gray-950 font-bold px-4 py-1.5 rounded-xl text-xs shadow-sm transition-all">
+                ✍️ 投遞密語
+            </button>
+        </div>
+    </div>
+    <!-- Mobile search -->
+    <div class="md:hidden px-4 pb-3">
+        <div class="flex items-center bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 gap-2">
+            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="searchInputMobile" type="text" placeholder="搜尋文章..." oninput="handleSearch(this.value)"
+                class="bg-transparent text-xs w-full focus:outline-none placeholder-gray-400">
+        </div>
+    </div>
+</nav>
+
+<!-- =================== MAIN =================== -->
+<main class="max-w-6xl mx-auto px-4 py-6 flex-grow w-full flex flex-col md:flex-row gap-6">
+
+    <!-- Left: Content -->
+    <div class="w-full md:w-3/4">
+
+        <!-- ===== ROOM DIRECTORY ===== -->
+        <div id="lobbyPage" class="space-y-5">
+            <section class="lobby-hero"><div class="lobby-kicker">B13 / ROOM DIRECTORY</div><h1>請選擇要進入的討論區</h1><p>各樓層各自存放密語。進入房間後，只會看到該討論區的文章。</p><div class="lobby-stats"><span>九個討論區</span><span>主任・經營者・前線主管限定</span><span>目前通行：B3 成員</span></div></section>
+            <div class="room-grid">
+                <button class="room-tile" onclick="filterCategory('蟑螂情報交流區')"><span class="room-floor">ENTRY / 01</span><b>蟑螂情報交流區</b><small>同業情報、現場觀察與互助提醒</small><em id="roomCount-蟑螂情報交流區"></em></button>
+                <button class="room-tile" onclick="filterCategory('教學及招生討論區')"><span class="room-floor">LEVEL 03</span><b>教學及招生討論區</b><small>招生策略、教學流程與續班經營</small><em id="roomCount-教學及招生討論區"></em></button>
+                <button class="room-tile" onclick="filterCategory('勞健保Q&A區')"><span class="room-floor">LEVEL B5</span><b>勞健保 Q&amp;A 區</b><small>排班、人事與勞健保實務交流</small><em id="roomCount-勞健保Q&A區"></em></button>
+                <button class="room-tile" onclick="filterCategory('只是想抱怨')"><span class="room-floor">LEVEL B9</span><b>只是想抱怨</b><small>主任夜談，留一個能喘口氣的角落</small><em id="roomCount-只是想抱怨"></em></button>
+                <button class="room-tile restricted-room" onclick="filterCategory('補教新聞八卦區')"><span class="room-floor">LEVEL 13 / RESTRICTED</span><b>補教新聞八卦區</b><img class="staff-tag" src="B13_RESTRICTED.png" alt="RESTRICTED 限制進入"><small>主題情報與圈內消息，請附來源</small><em id="roomCount-補教新聞八卦區"></em></button>
+                <button class="room-tile" onclick="filterCategory('二手教具買賣區')"><span class="room-floor">LEVEL 04</span><b>二手教具買賣區</b><small>教具交換、徵求與器材流通</small><em id="roomCount-二手教具買賣區"></em></button>
+                <button class="room-tile" onclick="filterCategory('活動交流區')"><span class="room-floor">LEVEL 07</span><b>活動交流區</b><small>同業聚會、研習與跨區交流</small><em id="roomCount-活動交流區"></em></button>
+                <button class="room-tile" onclick="filterCategory('廠商推薦區')"><span class="room-floor">LEVEL 08</span><b>廠商推薦區</b><small>設備、系統與合作廠商實際心得</small><em id="roomCount-廠商推薦區"></em></button>
+                <button class="room-tile" onclick="filterCategory('其他討論區')"><span class="room-floor">LEVEL 09</span><b>其他討論區</b><small>尚未歸入其他樓層的補教現場問題</small><em id="roomCount-其他討論區"></em></button>
+            </div>
+        </div>
+
+        <!-- ===== PAGE A: One board at a time ===== -->
+        <div id="listPage" class="space-y-5 hidden">
+            <div class="board-masthead"><button class="back-to-lobby" onclick="goHome()">← 返回樓層大廳</button><span class="board-level" id="boardLevel">B13 / BOARD</span><h1 id="boardTitle">討論區</h1><p id="boardDescription">本討論區的文章與留言。</p><span class="board-count" id="boardPostCount"></span><img class="board-wall-lamp" src="壁燈.webp" alt="牆燈裝飾"><img class="board-staff-tag" id="boardStaffTag" src="B13_RESTRICTED.png" alt="RESTRICTED 限制進入"></div>
+            <!-- Sort controls -->
+            <div class="flex items-center gap-2">
+                <div class="board-tools-label">本區文章</div>
+                <select id="sortSelect" onchange="setSort(this.value)"
+                    class="shrink-0 text-[11px] font-semibold text-gray-600 border border-gray-200 rounded-xl px-2.5 py-2 bg-white focus:outline-none cursor-pointer">
+                    <option value="newest">最新發布</option>
+                    <option value="popular">最多瀏覽</option>
+                    <option value="discussed">最多回覆</option>
+                    <option value="liked">最多按讚</option>
+                </select>
+            </div>
+
+            <!-- Search result notice -->
+            <div id="searchNotice" class="hidden bg-blue-50 border border-blue-100 rounded-xl px-4 py-2.5 text-xs text-blue-700 flex items-center justify-between">
+                <span id="searchNoticeText"></span>
+                <button onclick="clearSearch()" class="font-bold hover:text-blue-900">清除搜尋</button>
+            </div>
+
+            <!-- Posts container -->
+            <div id="postsContainer" class="space-y-3"></div>
+
+            <!-- Pagination -->
+            <div id="pagination" class="flex items-center justify-center gap-2 pt-2"></div>
+        </div>
+
+        <!-- ===== PAGE B: Article Detail ===== -->
+        <div id="detailPage" class="hidden space-y-4">
+            <button onclick="goBoard()" class="text-xs font-bold text-gray-400 hover:text-gray-700 flex items-center gap-1.5 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                返回文章列表
+            </button>
+
+            <div id="articleDetail" class="bg-white p-6 rounded-2xl border border-gray-150 shadow-sm"></div>
+
+            <!-- Comments -->
+            <div class="bg-white p-6 rounded-2xl border border-gray-150 shadow-sm">
+                <h3 class="text-sm font-bold text-gray-950 mb-4 flex items-center gap-2">
+                    💬 全部回覆
+                    <span id="commentCountBadge" class="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full font-medium">0</span>
+                </h3>
+                <div id="commentsList" class="space-y-3 mb-6"></div>
+
+                <!-- Reply form -->
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-150 space-y-3">
+                    <p class="text-xs font-bold text-gray-600">發表回覆</p>
+                    <input id="commentAuthor" type="text" placeholder="密語代號（預設匿名主任）"
+                        class="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-gray-400 transition-colors">
+                    <div class="relative">
+                        <textarea id="commentInput" rows="3"
+                            class="w-full bg-white border border-gray-200 rounded-xl p-3 text-xs focus:outline-none focus:border-gray-400 placeholder-gray-400 transition-colors resize-none"
+                            placeholder="留下你的現場經驗。可用 @代號 提及成員，也可附上圖片。"></textarea>
+                        
+                    </div>
+                    <label class="image-attach">📎 附加圖片 <input id="commentImage" type="file" accept="image/*" multiple onchange="previewCommentImages(this)"></label><div id="commentImagePreview"></div>
+                    <div class="flex justify-end">
+                        <button onclick="submitComment()" class="bg-gray-950 text-white font-semibold text-xs px-5 py-2 rounded-xl hover:bg-gray-800 transition-colors shadow-sm">發表回覆</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <aside class="w-full md:w-1/4 space-y-4"><div class="room-card p-4"><h3 class="room-title">▣ B13 樓層索引</h3><div class="floor-map"><span>地面層</span><i>↓</i><button onclick="filterCategory('全部')">入層登記室 <small>新成員報到</small></button><button onclick="filterCategory('教學及招生討論區')">3號資料庫 <small>招生・經營</small></button><button onclick="filterCategory('勞健保Q&A區')">B5 勞資應對艙 <small>人事・法務</small></button><button onclick="filterCategory('只是想抱怨')">B9 主任夜談間 <small>匿名吐露</small></button><button onclick="filterCategory('補教新聞八卦區')">13層密語廳 <small>限時主題</small></button><span class="map-secret">B13 · 圖面未登錄</span></div></div><div class="room-card p-4"><h3 class="room-title">▣ 本週密語</h3><ul id="hotList" class="space-y-2.5 text-[11px] text-gray-500"></ul></div><div class="room-card member-card p-4"><h3 class="room-title">▣ 通行權限</h3><p><b>地面層訪客</b>　僅瀏覽公告</p><p><b>B3 成員</b>　發文・留言</p><p><b>B7 合作者</b>　進入主題密區</p><p><b>B13 守密員</b>　管理資料・發起討論</p><img class="no-entry-sign" src="B13_NO_ENTRY.png" alt="NO ENTRY 非邀請成員勿入"></div><div class="room-card note-card">「主任那件事有結果了。」<br><small>— 走廊拾獲便條</small></div></aside>
+</main>
+
+<!-- =================== FOOTER =================== -->
+<footer class="bg-white border-t border-gray-100 py-6 text-center text-[11px] text-gray-400 mt-auto">
+    &copy; 2026 B13密語層 · 只有圈內人聽得懂的現場密語
+    <span class="mx-2">·</span>
+    <button onclick="if(confirm('確定要清除所有資料並還原預設嗎？')){resetData()}" class="underline hover:text-gray-600 transition-colors">重置示範資料</button>
+</footer>
+
+<!-- =================== TOAST CONTAINER =================== -->
+<div id="toastContainer" class="fixed bottom-5 right-5 z-[100] space-y-2 pointer-events-none"></div>
+
+<!-- =================== MODALS =================== -->
+
+<!-- Modal: Post -->
+<div id="postModal" class="fixed inset-0 bg-black/50 modal-backdrop hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+            <h3 class="text-base font-bold text-gray-950">✍️ 發表全新討論</h3>
+            <button onclick="closeModal('postModal')" class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none">&times;</button>
+        </div>
+        <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-500 mb-1">文章分類</label>
+                    <select id="postCategory" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs"><option value="蟑螂情報交流區">蟑螂情報交流區</option><option value="教學及招生討論區">教學及招生討論區</option><option value="二手教具買賣區">二手教具買賣區</option><option value="勞健保Q&A區">勞健保Q&A區</option><option value="補教新聞八卦區">補教新聞八卦區</option><option value="只是想抱怨">只是想抱怨</option><option value="活動交流區">活動交流區</option><option value="廠商推薦區">廠商推薦區</option><option value="其他討論區">其他討論區</option></select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-500 mb-1">您的暱稱</label>
+                    <input id="postAuthor" type="text" placeholder="例如：北區教務 K"
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none focus:bg-white transition-colors">
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">文章標題 <span class="text-red-400">*</span></label>
+                <input id="postTitle" type="text" maxlength="100"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none focus:bg-white transition-colors"
+                    placeholder="請輸入明確標題，讓讀者一眼看懂">
+                <p id="postTitleError" class="text-red-500 text-[10px] mt-1 hidden">請填寫文章標題</p>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">詳細內文 <span class="text-red-400">*</span></label>
+                <div class="relative">
+                    <textarea id="postContent" rows="6" maxlength="3000" oninput="updateCharCount('postContent','postCharCount',3000)"
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none focus:bg-white transition-colors resize-none"
+                        placeholder="請詳細描述您的問題、需求或補教心得..."></textarea>
+                    <span id="postCharCount" class="absolute bottom-2 right-3 text-[10px] text-gray-300">0/3000</span>
+                </div>
+                <p id="postContentError" class="text-red-500 text-[10px] mt-1 hidden">請填寫文章內容</p>
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1 border-t border-gray-50">
+            <button onclick="closeModal('postModal')" class="px-4 py-2 text-xs text-gray-400 hover:text-gray-600 font-medium">取消</button>
+            <button onclick="submitPost()" class="px-5 py-2 text-xs bg-brand text-gray-950 font-bold rounded-xl hover:opacity-90 shadow-sm transition-all">發布文章</button>
+        </div>
+    </div>
+</div>
+
+<!-- =================== SCRIPT =================== -->
+<script>
+let gateB1=false;let gateStage='waiting';function enterCabin(){if(gateStage!=='waiting')return;gateStage='entering';const scene=document.getElementById('liftScene');scene.classList.add('walk-in');document.getElementById('gateMessage').textContent='你踏進轎廂，電梯門在身後闔上。';setTimeout(()=>{scene.classList.remove('walk-in');scene.classList.add('cabin');document.querySelector('.gate-wrap').classList.add('cabin-entered');gateStage='cabin';document.getElementById('outsideCopy').classList.add('inside-ready');document.getElementById('gateStatus').textContent='轎廂內 · 選擇樓層';document.getElementById('floorReadout').textContent='B3';document.getElementById('floorPanelDisplay').textContent='B3';document.getElementById('gateMessage').textContent='你已進入電梯。請按 B1，再按 3。'},850)}function pressFloor(f){if(gateStage!=='cabin')return;document.getElementById('floorReadout').textContent=f;document.getElementById('floorPanelDisplay').textContent=f;document.querySelectorAll('.ride-keys button').forEach(b=>b.classList.remove('floor-selected'));const selected=[...document.querySelectorAll('.ride-keys button')].find(b=>b.textContent.trim()===f);if(selected)selected.classList.add('floor-selected');if(f==='B1'){gateB1=true;document.getElementById('gateMessage').textContent='B1 已亮起。再按 3。'}else if(f==='3'&&gateB1){document.getElementById('b13key').classList.add('show');document.getElementById('gateStatus').textContent='密語路徑已輸入';document.getElementById('gateMessage').textContent='樓層顯示跳動了一下。B13 按鍵亮起。'}else{gateB1=false;document.getElementById('b13key').classList.remove('show');document.getElementById('gateMessage').textContent='按鍵順序錯誤。請先按 B1，再按 3。'}}function arriveB13(){if(gateStage!=='cabin'||!gateB1)return;gateStage='arriving';document.getElementById('floorReadout').textContent='B13';document.getElementById('floorPanelDisplay').textContent='B13';document.getElementById('gateStatus').textContent='電梯下降中 · B13';document.getElementById('gateMessage').textContent='燈號逐層熄滅，轎廂停下了。';const scene=document.getElementById('liftScene');scene.classList.add('arriving');setTimeout(()=>{document.getElementById('gateStatus').textContent='B13 · 門已開';document.getElementById('gateMessage').textContent='密語層入口已開啟。';scene.classList.remove('arriving');scene.classList.add('doors-open');setTimeout(()=>{document.getElementById('elevatorGate').classList.add('gate-enter');setTimeout(()=>{document.getElementById('elevatorGate').classList.add('hidden');document.getElementById('authGate').classList.remove('hidden');document.getElementById('authGate').classList.add('auth-reveal')},800)},650)},2300)}
+// ─── Constants ───────────────────────────────────────────────
+const STORAGE_POSTS         = 'B13密語層_posts_v3';
+const STORAGE_LIKED_POSTS   = 'B13密語層_liked_posts';
+const STORAGE_VOTES='B13密語層_votes_v1';
+const STORAGE_LIKED_COMMENTS= 'B13密語層_liked_comments';
+const POSTS_PER_PAGE        = 8;
+const CATEGORIES            = ['全部','蟑螂情報交流區','教學及招生討論區','二手教具買賣區','勞健保Q&A區','補教新聞八卦區','只是想抱怨','活動交流區','廠商推薦區','其他討論區'];
+
+// ─── App State ───────────────────────────────────────────────
+const state = {
+    posts: [],
+    currentPage: 1,
+    selectedCategory: '全部',
+    sortBy: 'newest',
+    searchQuery: '',
+    currentArticleId: null,
+    likedPosts: new Set(),
+    likedComments: new Set(),
+    votes: JSON.parse(localStorage.getItem(STORAGE_VOTES)||'{}'),
+};
+
+// ─── Initial Seed Data ────────────────────────────────────────
+const SEED_POSTS = [
+    {id:1,title:'凌晨接到退費電話，怎麼談才能減少雙方損失？',category:'蟑螂情報交流區',author:'匿名主任',isVIP:false,isPinned:true,timestamp:Date.now()-7200000,content:'家長要求退回整期費用，但孩子已上了六週。想請教各位怎麼把契約、已上課時數和溝通順序說清楚，避免情緒升高。',cta:null,views:81,likes:3,dislikes:1,likedBy:[],comments:[]},
+    {id:2,title:'暑假班招生頁轉換下降，大家最近怎麼調整？',category:'教學及招生討論區',author:'B3 夜班教務',isVIP:false,isPinned:false,timestamp:Date.now()-14400000,content:'今年詢問量還可以，但到班率偏低。試過說明會與體驗課，想知道其他區域主任做過哪些有效的小改動。',cta:null,views:162,likes:6,dislikes:2,likedBy:[],comments:[]},
+    {id:3,title:'兼任老師臨時請假，代課與薪資如何計算？',category:'勞健保Q&A區',author:'匿名主任',isVIP:false,isPinned:false,timestamp:Date.now()-21600000,content:'排班和臨時代課常有爭議，想交流大家的制度設計與紀錄方式。',cta:null,views:243,likes:9,dislikes:0,likedBy:[],comments:[]},
+    {id:4,title:'今天又在辦公室待到半夜',category:'只是想抱怨',author:'B3 夜班教務',isVIP:false,isPinned:false,timestamp:Date.now()-28800000,content:'白天談續班，晚上補帳、處理離職。沒有要解決方案，只想確認不是只有我覺得疲倦。',cta:null,views:324,likes:12,dislikes:1,likedBy:[],comments:[]},
+    {id:5,title:'最近家長群組開始轉傳補教新規消息',category:'補教新聞八卦區',author:'匿名主任',isVIP:false,isPinned:false,timestamp:Date.now()-36000000,content:'有人整理過正式公告或主管機關說明嗎？先求來源，避免轉貼錯誤資訊。',cta:null,views:405,likes:15,dislikes:2,likedBy:[],comments:[]},
+    {id:6,title:'北區小型主任交流晚餐：聊暑期排班',category:'活動交流區',author:'B3 夜班教務',isVIP:false,isPinned:false,timestamp:Date.now()-43200000,content:'想約幾位同業交流招生和排班，時間暫定週四晚上，地點私訊確認。',cta:null,views:486,likes:18,dislikes:0,likedBy:[],comments:[]},
+    {id:7,title:'徵二手自然科教具一批',category:'二手教具買賣區',author:'匿名主任',isVIP:false,isPinned:false,timestamp:Date.now()-50400000,content:'尋找國中理化實驗器材與收納箱，狀況正常即可，方便的話附照片與取件區域。',cta:null,views:567,likes:21,dislikes:1,likedBy:[],comments:[]},
+    {id:8,title:'教室監視器維護廠商使用心得？',category:'廠商推薦區',author:'B3 夜班教務',isVIP:false,isPinned:false,timestamp:Date.now()-57600000,content:'需要台北與新北可到場的廠商建議，重視維修回應速度，請分享實際合作經驗。',cta:null,views:648,likes:24,dislikes:2,likedBy:[],comments:[]},
+    {id:9,title:'新據點開幕前的消防檢查流程',category:'其他討論區',author:'匿名主任',isVIP:false,isPinned:false,timestamp:Date.now()-64800000,content:'第一次處理新址開班準備，想確認同業通常如何安排檢查與文件。',cta:null,views:729,likes:27,dislikes:0,likedBy:[],comments:[]}
+];
+
+// ─── Utility ──────────────────────────────────────────────────
+function esc(str) {
+    if (typeof str !== 'string') return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function formatTime(ts) {
+    const diff = Date.now() - ts;
+    const m = Math.floor(diff/60000), h = Math.floor(diff/3600000), d = Math.floor(diff/86400000);
+    if (diff < 60000)  return '剛剛';
+    if (m < 60)        return `${m} 分鐘前`;
+    if (h < 24)        return `${h} 小時前`;
+    if (d < 7)         return `${d} 天前`;
+    const dt = new Date(ts);
+    return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()}`;
+}
+
+let toastTimer;
+function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    const colors = { success:'bg-green-600', error:'bg-red-500', info:'bg-gray-800', warning:'bg-amber-500' };
+    toast.className = `pointer-events-auto ${colors[type]||colors.info} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg max-w-xs toast-in`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.replace('toast-in','toast-out');
+        toast.addEventListener('animationend', () => toast.remove());
+    }, 3200);
+}
+
+function updateCharCount(inputId, countId, max) {
+    const len = document.getElementById(inputId).value.length;
+    const el = document.getElementById(countId);
+    el.textContent = `${len}/${max}`;
+    el.className = `absolute bottom-2 right-3 text-[10px] ${len > max*0.9 ? 'text-amber-500' : 'text-gray-300'}`;
+}
+
+// ─── LocalStorage ─────────────────────────────────────────────
+function saveData() {
+    try { localStorage.setItem(STORAGE_POSTS, JSON.stringify(state.posts)); } catch(e) {}
+}
+function loadData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_POSTS);
+        state.posts = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED_POSTS));
+        const lp = localStorage.getItem(STORAGE_LIKED_POSTS);
+        const lc = localStorage.getItem(STORAGE_LIKED_COMMENTS);
+        state.likedPosts    = new Set(lp ? JSON.parse(lp) : []);
+        state.likedComments = new Set(lc ? JSON.parse(lc) : []);
+    } catch(e) {
+        state.posts = JSON.parse(JSON.stringify(SEED_POSTS));
+    }
+}
+function saveLikes() {
+    try {
+        localStorage.setItem(STORAGE_LIKED_POSTS,    JSON.stringify([...state.likedPosts]));
+        localStorage.setItem(STORAGE_LIKED_COMMENTS, JSON.stringify([...state.likedComments]));
+    } catch(e) {}
+}
+function resetData() {
+    localStorage.removeItem(STORAGE_POSTS);
+    localStorage.removeItem(STORAGE_LIKED_POSTS);
+    localStorage.removeItem(STORAGE_LIKED_COMMENTS);
+    loadData();
+    state.currentPage = 1;
+    state.selectedCategory = '全部';
+    state.sortBy = 'newest';
+    state.searchQuery = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchInputMobile').value = '';
+    document.getElementById('sortSelect').value = 'newest';
+    filterCategory('全部');
+    showToast('已還原示範資料', 'success');
+}
+
+// ─── Navigation ───────────────────────────────────────────────
+function showPage(pageId) {
+    ['lobbyPage','listPage','detailPage'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    document.getElementById(pageId).classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goHome() {
+    state.currentArticleId = null;
+    state.selectedCategory = '全部';
+    showPage('lobbyPage');
+    renderRoomDirectory();
+}
+function goBoard(){if(state.selectedCategory==='全部'){goHome();return}state.currentArticleId=null;showPage('listPage');renderPosts()}
+
+// ─── Modal ────────────────────────────────────────────────────
+function openModal(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+}
+function closeModal(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('flex');
+    el.classList.add('hidden');
+}
+// Close modal on backdrop click
+document.querySelectorAll('[id$="Modal"]').forEach(m => {
+    m.addEventListener('click', e => { if(e.target === m) closeModal(m.id); });
+});
+
+// ─── Filter / Sort / Search ───────────────────────────────────
+const BOARD_INFO={
+'蟑螂情報交流區':{level:'ENTRY / 01',desc:'圈內情報、現場觀察與互助提醒。請保護當事人隱私。'},
+'教學及招生討論區':{level:'LEVEL 03 · 3號資料庫',desc:'招生策略、教學流程與續班經營的實戰交換。'},
+'二手教具買賣區':{level:'LEVEL 04',desc:'教具交換、徵求與器材流通。交易細節請自行確認。'},
+'勞健保Q&A區':{level:'LEVEL B5 · 勞資應對艙',desc:'排班、人事與勞健保實務互助討論。'},
+'補教新聞八卦區':{level:'LEVEL 13 · 密語廳',desc:'主題情報與圈內消息，討論請附上可查證來源。'},
+'只是想抱怨':{level:'LEVEL B9 · 主任夜談間',desc:'留一個安全角落，說說今天在現場遇到的事。'},
+'活動交流區':{level:'LEVEL 07',desc:'同業聚會、研習與跨區交流。'},
+'廠商推薦區':{level:'LEVEL 08',desc:'設備、系統與合作廠商的實際使用心得。'},
+'其他討論區':{level:'LEVEL 09',desc:'尚未歸入其他樓層的補教現場問題。'}
+};
+function renderRoomDirectory(){Object.keys(BOARD_INFO).forEach(cat=>{const el=document.getElementById('roomCount-'+cat);if(el)el.textContent=`${state.posts.filter(p=>p.category===cat).length} 則密語`})}
+function filterCategory(cat) {
+    state.currentPage=1;state.searchQuery='';
+    document.getElementById('searchInput').value='';document.getElementById('searchInputMobile').value='';document.getElementById('clearSearch').classList.add('hidden');
+    if(cat==='全部'){goHome();return}
+    state.selectedCategory=cat;state.currentArticleId=null;
+    const info=BOARD_INFO[cat]||{level:'B13 / BOARD',desc:'本討論區的文章與留言。'};
+    document.getElementById('boardLevel').textContent=info.level;document.getElementById('boardTitle').textContent=cat;document.getElementById('boardDescription').textContent=info.desc;document.querySelector('.board-masthead').classList.toggle('restricted',cat==='補教新聞八卦區');
+    showPage('listPage');renderPosts();
+}
+function setSort(val) {
+    state.sortBy = val;
+    state.currentPage = 1;
+    renderPosts();
+}
+
+function handleSearch(val) {
+    state.searchQuery = val.trim();
+    if(state.searchQuery){state.selectedCategory='全部';document.getElementById('boardLevel').textContent='B13 / SEARCH';document.getElementById('boardTitle').textContent='密語搜尋';document.getElementById('boardDescription').textContent='跨討論區搜尋結果';showPage('listPage');}
+    state.currentPage = 1;
+    // sync both inputs
+    document.getElementById('searchInput').value = val;
+    document.getElementById('searchInputMobile').value = val;
+    document.getElementById('clearSearch').classList.toggle('hidden', !val);
+    renderPosts();
+}
+function clearSearch() {
+    handleSearch('');
+}
+
+// ─── Derived posts (filter + sort + paginate) ─────────────────
+function getFilteredPosts() {
+    let list = [...state.posts];
+    // category filter
+    if (state.selectedCategory !== '全部') {
+        list = list.filter(p => p.category === state.selectedCategory);
+    }
+    // search filter
+    if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        list = list.filter(p =>
+            p.title.toLowerCase().includes(q) ||
+            p.content.toLowerCase().includes(q) ||
+            p.author.toLowerCase().includes(q)
+        );
+        // when searching, don't apply pinned-first logic
+        return sortList(list);
+    }
+    // pinned first, then sort rest
+    const pinned = list.filter(p => p.isPinned);
+    const rest   = sortList(list.filter(p => !p.isPinned));
+    return [...pinned, ...rest];
+}
+function sortList(list) {
+    return list.sort((a, b) => {
+        if (state.sortBy === 'newest')   return b.timestamp - a.timestamp;
+        if (state.sortBy === 'popular')  return b.views - a.views;
+        if (state.sortBy === 'discussed') return b.comments.length - a.comments.length;
+        if (state.sortBy === 'liked')    return b.likes - a.likes;
+        return 0;
+    });
+}
+
+// ─── Render: Post List ────────────────────────────────────────
+function renderPosts() {
+    const container = document.getElementById('postsContainer');
+    const all = getFilteredPosts();
+    const totalPages = Math.max(1, Math.ceil(all.length / POSTS_PER_PAGE));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+    // search notice
+    const notice = document.getElementById('searchNotice');
+    if (state.searchQuery) {
+        notice.classList.remove('hidden');
+        document.getElementById('searchNoticeText').textContent = `搜尋「${state.searchQuery}」— 共找到 ${all.length} 篇文章`;
+    } else {
+        notice.classList.add('hidden');
+    }
+
+    // Board count
+    document.getElementById('statPostCount').textContent = state.posts.length;
+    const boardCount=document.getElementById('boardPostCount');if(boardCount)boardCount.textContent=`本區共 ${all.length} 則密語`;
+
+    const pageItems = all.slice((state.currentPage-1)*POSTS_PER_PAGE, state.currentPage*POSTS_PER_PAGE);
+
+    if (pageItems.length === 0) {
+        container.innerHTML = `
+            <div class="bg-white p-12 text-center rounded-2xl border border-gray-150 shadow-sm">
+                <div class="text-4xl mb-3">🔍</div>
+                <p class="text-gray-400 text-xs font-medium">
+                    ${state.searchQuery ? `找不到包含「${esc(state.searchQuery)}」的文章` : '目前此看板尚無討論'}
+                </p>
+                <button onclick="openModal('postModal')" class="mt-4 bg-brand text-gray-950 font-bold text-xs px-4 py-2 rounded-xl hover:opacity-90">
+                    搶先發表！
+                </button>
+            </div>`;
+        document.getElementById('pagination').innerHTML = '';
+        return;
+    }
+
+    container.innerHTML = '';
+    pageItems.forEach(post => {
+        const liked = state.likedPosts.has(post.id);
+        const card = document.createElement('div');
+        card.className = `post-card p-5 rounded-2xl border cursor-pointer ${
+            post.isPinned
+                ? 'bg-amber-50/60 border-amber-200 hover:border-amber-300'
+                : 'bg-white border-gray-200/80 hover:border-gray-300'
+        }`;
+        card.innerHTML = `
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] mb-2">
+                ${post.isPinned ? `<span class="bg-amber-500 text-white font-bold px-1.5 py-0.5 rounded text-[9px] uppercase">置頂</span>` : ''}
+                <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md font-semibold">${esc(post.category)}</span>
+                <span class="text-gray-300">|</span>
+                <span class="text-gray-700 font-semibold flex items-center gap-1">
+                    ${esc(post.author)}
+                    ${post.isVIP ? `<span class="text-blue-600 text-[9px] bg-blue-50 px-1.5 rounded border border-blue-100">✓ B13 守密員</span>` : ''}
+                </span>
+                <span class="text-gray-300">·</span>
+                <span class="text-gray-400">${formatTime(post.timestamp)}</span>
+            </div>
+            <h2 class="text-sm font-bold text-gray-950 mb-1.5 hover:text-gray-700 leading-snug">${esc(post.title)}</h2>
+            <p class="text-gray-400 text-xs line-clamp-2 leading-relaxed mb-3">${esc(post.content)}</p>
+            <div class="flex items-center justify-between text-[11px] text-gray-400 border-t border-gray-100 pt-2.5">
+                <div class="flex items-center gap-4">
+                    <span>👁 ${post.views.toLocaleString()}</span>
+                    <span>💬 ${post.comments.length}</span>
+                    <button class="vote-btn up" onclick="votePost(event,${post.id},1)">👍 ${post.likes}</button><button class="vote-btn down" onclick="votePost(event,${post.id},-1)">👎 ${post.dislikes||0}</button>
+                </div>
+                ${post.cta ? `<span class="text-amber-700 font-bold bg-amber-100 px-2 py-1 rounded-md text-[10px]">${esc(post.cta)} →</span>` : ''}
+            </div>
+        `;
+        card.querySelector('h2').addEventListener('click', () => openArticle(post.id));
+        card.querySelector('p').addEventListener('click', () => openArticle(post.id));
+        card.querySelector('.flex.items-center.justify-between').addEventListener('click', e => {
+            if (!e.target.closest('.like-btn') && !e.target.closest('.vote-btn')) openArticle(post.id);
+        });
+        card.addEventListener('click', e => {
+            if (!e.target.closest('.like-btn') && !e.target.closest('.vote-btn') && !e.target.closest('h2') && !e.target.closest('p')) openArticle(post.id);
+        });
+        container.appendChild(card);
+    });
+
+    renderPagination(totalPages);
+    renderHotList();
+}
+
+function renderPagination(totalPages) {
+    const pg = document.getElementById('pagination');
+    if (totalPages <= 1) { pg.innerHTML = ''; return; }
+    const cur = state.currentPage;
+    let html = '';
+    const btn = (n, label, active, disabled) =>
+        `<button onclick="goPage(${n})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            disabled ? 'text-gray-300 cursor-not-allowed' :
+            active   ? 'bg-gray-950 text-white' :
+                       'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+        }" ${disabled ? 'disabled' : ''}>${label}</button>`;
+    html += btn(cur-1, '‹ 上頁', false, cur===1);
+    for (let i=1; i<=totalPages; i++) {
+        if (i===1 || i===totalPages || Math.abs(i-cur)<=1) {
+            html += btn(i, i, i===cur, false);
+        } else if (Math.abs(i-cur)===2) {
+            html += `<span class="text-gray-300 text-xs px-1">…</span>`;
+        }
+    }
+    html += btn(cur+1, '下頁 ›', false, cur===totalPages);
+    pg.innerHTML = html;
+}
+function goPage(n) {
+    state.currentPage = n;
+    renderPosts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderHotList() {
+    const top5 = [...state.posts].sort((a,b) => b.views - a.views).slice(0,5);
+    document.getElementById('hotList').innerHTML = top5.map(p => `
+        <li>
+            <a href="#" onclick="openArticle(${p.id});return false;"
+               class="hover:text-gray-950 transition-colors line-clamp-2 block leading-snug">
+                • ${esc(p.title)}
+            </a>
+        </li>`).join('');
+}
+
+// ─── Render: Article Detail ───────────────────────────────────
+function openArticle(id) {
+    const post = state.posts.find(p => p.id === id);
+    if (!post) return;
+    state.currentArticleId = id;
+    post.views += Math.floor(Math.random()*3)+1;
+    saveData();
+
+    const liked = state.likedPosts.has(id);
+    document.getElementById('articleDetail').innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] mb-3">
+            ${post.isPinned ? `<span class="bg-amber-500 text-white font-bold px-1.5 py-0.5 rounded text-[9px]">置頂</span>` : ''}
+            <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md font-semibold">${esc(post.category)}</span>
+            <span class="text-gray-300">|</span>
+            <span class="text-gray-700 font-bold flex items-center gap-1">
+                ${esc(post.author)}
+                ${post.isVIP ? `<span class="text-blue-600 text-[9px] bg-blue-50 px-1.5 rounded border border-blue-100">✓ B13 守密員</span>` : ''}
+            </span>
+            <span class="text-gray-300">·</span>
+            <span class="text-gray-400">${formatTime(post.timestamp)}</span>
+            <span class="text-gray-300">·</span>
+            <span class="text-gray-400">👁 ${post.views.toLocaleString()} 瀏覽</span>
+        </div>
+        <h1 class="text-lg font-black text-gray-950 mb-4 leading-snug">${esc(post.title)}</h1>
+        <div class="article-body text-gray-700 text-sm leading-relaxed bg-gray-50/60 p-5 rounded-xl border border-gray-100 mb-5">${esc(post.content)}</div>
+
+        ${post.cta ? `
+        <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 mb-5">
+            <p class="text-[11px] text-amber-900 leading-snug">
+                💡 <b>B13密語層 認證機構特權：</b>此文章由特約機構發布，若您對課程有興趣，可直接點擊與主任取得聯繫。
+            </p>
+            <button onclick="showToast('已送出預約！將透過顧問安排與主任聯繫。','success')" class="bg-amber-500 text-white text-xs font-black px-5 py-2 rounded-lg hover:bg-amber-600 transition-colors shrink-0">
+                ${esc(post.cta)}
+            </button>
+        </div>` : ''}
+
+        <div class="flex items-center gap-3 pt-3 border-t border-gray-100">
+            <button id="articleLikeBtn" onclick="votePost(event,${id},1)" class="like-btn flex items-center gap-1.5 text-sm font-semibold ${liked ? 'liked text-red-500' : 'text-gray-400 hover:text-red-400'} transition-colors">
+                👍 <span id="articleLikeCount">${post.likes}</span> 讚
+            </button>
+            <button onclick="navigator.clipboard.writeText(location.href).then(()=>showToast('已複製連結！','success'))" class="text-xs text-gray-400 hover:text-gray-600 font-semibold transition-colors">
+                🔗 分享文章
+            </button>
+        </div>
+    `;
+
+    document.getElementById('commentCountBadge').textContent = post.comments.length;
+    renderComments(post.comments);
+    showPage('detailPage');
+}
+
+function renderComments(comments) {
+    const container = document.getElementById('commentsList');
+    if (comments.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-400 italic py-2">目前尚無回覆，歡迎填寫下方表單發表看法。</p>`;
+        return;
+    }
+    container.innerHTML = '';
+    comments.forEach(c => {
+        const liked = state.likedComments.has(`${state.currentArticleId}_${c.id}`);
+        const div = document.createElement('div');
+        div.className = `p-4 rounded-xl text-xs leading-relaxed border ${
+            c.isVIP ? 'bg-blue-50/40 border-blue-100 shadow-sm' : 'bg-gray-50/70 border-gray-150'
+        }`;
+        div.innerHTML = `
+            <div class="font-bold text-gray-950 mb-1.5 flex items-center gap-1.5">
+                ${esc(c.author)}
+                ${c.isVIP ? `<span class="text-blue-600 text-[9px] bg-blue-50 px-1.5 rounded border border-blue-100">✓ B13 守密員</span>` : ''}
+                <span class="ml-auto text-[10px] text-gray-400 font-normal">${formatTime(c.timestamp||Date.now())}</span>
+            </div>
+            <p class="text-gray-600 mb-2">${renderMentions(c.text)}</p>${(c.images||[]).map(src=>`<img class="comment-image" src="${src}" alt="留言圖片">`).join("")}
+            <button class="vote-btn up" onclick="voteComment(event,${c.id},1)">👍 ${c.likes||0}</button><button class="vote-btn down" onclick="voteComment(event,${c.id},-1)">👎 ${c.dislikes||0}</button><button class="mention-btn" onclick="replyTo('${esc(c.author)}')">@回覆</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// ─── Likes ────────────────────────────────────────────────────
+function togglePostLike(e, postId) {
+    e.stopPropagation();
+    const post = state.posts.find(p => p.id === postId);
+    if (!post) return;
+    if (state.likedPosts.has(postId)) {
+        state.likedPosts.delete(postId);
+        post.likes = Math.max(0, post.likes - 1);
+    } else {
+        state.likedPosts.add(postId);
+        post.likes++;
+    }
+    saveData(); saveLikes();
+    // update in detail view if open
+    const ac = document.getElementById('articleLikeCount');
+    if (ac) { ac.textContent = post.likes; }
+    const btn = document.getElementById('articleLikeBtn');
+    if (btn) {
+        const liked = state.likedPosts.has(postId);
+        btn.innerHTML = `👍 <span id="articleLikeCount">${post.likes}</span> 讚`;
+        btn.className = `like-btn flex items-center gap-1.5 text-sm font-semibold ${liked ? 'liked text-red-500' : 'text-gray-400 hover:text-red-400'} transition-colors`;
+    }
+    if (document.getElementById('listPage').classList.contains('hidden') === false) renderPosts();
+}
+
+function toggleCommentLike(e, commentId) {
+    e.stopPropagation();
+    const post = state.posts.find(p => p.id === state.currentArticleId);
+    if (!post) return;
+    const comment = post.comments.find(c => c.id === commentId);
+    if (!comment) return;
+    const key = `${state.currentArticleId}_${commentId}`;
+    if (state.likedComments.has(key)) {
+        state.likedComments.delete(key);
+        comment.likes = Math.max(0, comment.likes - 1);
+    } else {
+        state.likedComments.add(key);
+        comment.likes++;
+    }
+    saveData(); saveLikes();
+    const el = document.getElementById(`clike_${commentId}`);
+    if (el) el.textContent = comment.likes;
+    const btn = e.currentTarget;
+    const liked = state.likedComments.has(key);
+    btn.innerHTML = `${liked ? '❤️' : '🤍'} <span id="clike_${commentId}">${comment.likes}</span>`;
+    btn.className = `like-btn text-[10px] ${liked ? 'liked text-red-500' : 'text-gray-400 hover:text-red-400'} font-semibold transition-colors`;
+}
+
+function renderMentions(text){return esc(text).replace(/@([\w\u3400-\u9fff-]+)/g,'<b class="mention">@$1</b>').replace(/\n/g,'<br>')}
+function replyTo(author){const input=document.getElementById('commentInput');input.value+='@'+author+' ';input.focus()}
+function previewCommentImages(input){window.pendingCommentImages=[];const files=[...input.files];if(files.length>4){showToast('每則留言最多附加 4 張圖片','warning');input.value='';return}Promise.all(files.map(file=>new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(file)}))).then(images=>{window.pendingCommentImages=images;document.getElementById('commentImagePreview').innerHTML=images.map(src=>`<img class="comment-thumb" src="${src}" alt="圖片預覽">`).join('')})}
+function votePost(e,id,dir){e.stopPropagation();const p=state.posts.find(x=>x.id===id);if(!p)return;p.dislikes=p.dislikes||0;const key='p'+id,old=state.votes[key]||0;if(old===dir){if(dir===1)p.likes=Math.max(0,p.likes-1);else p.dislikes=Math.max(0,p.dislikes-1);delete state.votes[key]}else{if(old===1)p.likes=Math.max(0,p.likes-1);if(old===-1)p.dislikes=Math.max(0,p.dislikes-1);if(dir===1)p.likes++;else p.dislikes++;state.votes[key]=dir}localStorage.setItem(STORAGE_VOTES,JSON.stringify(state.votes));saveData();renderPosts();if(state.currentArticleId===id)openArticle(id)}
+function voteComment(e,id,dir){e.stopPropagation();const p=state.posts.find(x=>x.id===state.currentArticleId),c=p?.comments.find(x=>x.id===id);if(!c)return;c.dislikes=c.dislikes||0;const key='c'+p.id+'_'+id,old=state.votes[key]||0;if(old===dir){if(dir===1)c.likes=Math.max(0,c.likes-1);else c.dislikes=Math.max(0,c.dislikes-1);delete state.votes[key]}else{if(old===1)c.likes=Math.max(0,c.likes-1);if(old===-1)c.dislikes=Math.max(0,c.dislikes-1);if(dir===1)c.likes=(c.likes||0)+1;else c.dislikes++;state.votes[key]=dir}localStorage.setItem(STORAGE_VOTES,JSON.stringify(state.votes));saveData();renderComments(p.comments)}
+// ─── Submit Post ──────────────────────────────────────────────
+function submitPost() {
+    const title   = document.getElementById('postTitle').value.trim();
+    const content = document.getElementById('postContent').value.trim();
+    const author  = document.getElementById('postAuthor').value.trim() || '匿名主任';
+    const category= document.getElementById('postCategory').value;
+
+    let valid = true;
+    ['postTitleError','postContentError'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+    if (!title) { document.getElementById('postTitleError').classList.remove('hidden'); valid = false; }
+    if (!content) { document.getElementById('postContentError').classList.remove('hidden'); valid = false; }
+    if (!valid) return;
+
+    const newPost = {
+        id: Date.now(),
+        title, category, author,
+        isVIP: false, isPinned: false,
+        timestamp: Date.now(),
+        content,
+        cta: null,
+        views: 1,
+        likes: 0,
+        likedBy: [],
+        comments: []
+    };
+    const pinnedCount = state.posts.filter(p => p.isPinned).length;
+    state.posts.splice(pinnedCount, 0, newPost);
+    saveData();
+
+    ['postTitle','postContent','postAuthor'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('postCharCount').textContent = '0/3000';
+    closeModal('postModal');
+    state.selectedCategory = '全部';
+    state.sortBy = 'newest';
+    document.getElementById('sortSelect').value = 'newest';
+    filterCategory('全部');
+    showToast('文章已發布！', 'success');
+}
+
+// ─── Submit Comment ───────────────────────────────────────────
+function submitComment() {
+    const author = document.getElementById('commentAuthor').value.trim() || 'B3 成員';
+    const text   = document.getElementById('commentInput').value.trim();
+    if (!text) { showToast('請填寫回覆內容', 'error'); return; }
+
+    const post = state.posts.find(p => p.id === state.currentArticleId);
+    if (!post) return;
+
+    const newComment = {
+        id: Date.now(),
+        author, isVIP: false,
+        text,
+        timestamp: Date.now(),
+        likes: 0, likedBy: []
+    };
+    newComment.dislikes=0; newComment.images=window.pendingCommentImages||[];
+    post.comments.push(newComment);
+    saveData();
+
+    document.getElementById('commentInput').value = ''; window.pendingCommentImages=[]; document.getElementById('commentImagePreview').innerHTML=''; document.getElementById('commentImage').value='';
+    document.getElementById('commentAuthor').value = '';
+    document.getElementById('commentCountBadge').textContent = post.comments.length;
+    renderComments(post.comments);
+    showToast('回覆已發表！', 'success');
+}
+
+function setAuthMode(mode){const isRegister=mode==='register';document.getElementById('loginForm').classList.toggle('hidden',isRegister);document.getElementById('registerForm').classList.toggle('hidden',!isRegister);document.getElementById('loginTab').classList.toggle('selected',!isRegister);document.getElementById('registerTab').classList.toggle('selected',isRegister)}function submitAuth(event,mode){event.preventDefault();const msg=mode==='login'?'原型示範：登入服務尚未連接。':'原型示範：註冊服務尚未連接，表單資料未送出。';showToast(msg,'info')}function enterForumGuest(){document.getElementById('authGate').classList.add('hidden');document.getElementById('authGate').classList.remove('auth-reveal');document.getElementById('elevatorGate').classList.add('hidden');goHome()}function backToLobby(){document.getElementById('authGate').classList.add('hidden');document.getElementById('elevatorGate').classList.remove('hidden','gate-enter');document.querySelector('.gate-wrap').classList.remove('cabin-entered');gateStage='waiting';gateB1=false;document.getElementById('liftScene').className='lift';document.getElementById('gateStatus').textContent='走廊盡頭・電梯正在待命';document.getElementById('floorReadout').textContent='—';document.getElementById('gateMessage').textContent='電梯停在 B3。門後有暖黃的光。';document.getElementById('gateAction').textContent='進入電梯';setAuthMode('login')}
+// ─── Init ─────────────────────────────────────────────────────
+loadData();
+renderRoomDirectory();
+showPage('lobbyPage');
+</script>
+</body>
+</html>
+
+
+
+
+
