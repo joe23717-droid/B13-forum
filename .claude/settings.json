@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check.mjs\"",
+            "timeout": 180,
+            "statusMessage": "檢查網頁程式碼…"
+          }
+        ]
+      }
+    ]
+  }
+}

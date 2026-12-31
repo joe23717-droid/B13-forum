@@ -1,0 +1,17 @@
+{
+  "name": "b13-forum",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint:js": "eslint .",
+    "lint:html": "html-validate \"*.html\"",
+    "check": "npm run lint:js && npm run lint:html"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.1",
+    "html-validate": "^11.30.0"
+  }
+}
